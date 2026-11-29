@@ -51,6 +51,7 @@ final class WallpaperRotation {
     static List<File> chosen(List<File> collection, File single, String choice) {
         if (choice == null) return null;
         if (CHOICE_NONE.equals(choice)) return Collections.emptyList();
+        if (choice.startsWith("/") && new File(choice).isFile()) return Collections.singletonList(new File(choice));
         File picked = find(collection, choice);
         if (picked == null && single != null && choice.equals(single.getName())) picked = single;
         return picked == null ? null : Collections.singletonList(picked);

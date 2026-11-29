@@ -17,6 +17,12 @@ final class SystemSettings {
 
     static Intent intent(Context context, String action) {
         PackageManager pm = context.getPackageManager();
+        // On Fire OS, Settings.ACTION_SETTINGS resolves to a broken/restricted stub rather than
+        // Fire TV's real settings screen in com.amazon.tv.launcher.
+        if (Settings.ACTION_SETTINGS.equals(action)) {
+            Intent fire = fireTvSettings(pm);
+            if (fire != null) return fire;
+        }
         Intent standard = new Intent(action);
         ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
         // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
@@ -33,6 +39,17 @@ final class SystemSettings {
             return aosp;
         } catch (PackageManager.NameNotFoundException e) {
             return standard;
+        }
+    }
+
+    private static Intent fireTvSettings(PackageManager pm) {
+        ComponentName fire = new ComponentName("com.amazon.tv.launcher",
+                "com.amazon.tv.launcher.ui.MainSettingsActivity");
+        try {
+            pm.getPackageInfo(fire.getPackageName(), 0);
+            return new Intent().setComponent(fire);
+        } catch (PackageManager.NameNotFoundException e) {
+            return null;
         }
     }
 

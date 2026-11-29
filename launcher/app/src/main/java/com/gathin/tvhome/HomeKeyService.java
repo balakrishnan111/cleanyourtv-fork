@@ -279,6 +279,12 @@ public class HomeKeyService extends AccessibilityService {
         if ((!settingsKey || (tap != null && !isSettingsScancode(event))) && RemoteKeys.handle(this, event, tap, hold)) {
             return true;
         }
+        if (event.getKeyCode() == KeyEvent.KEYCODE_GUIDE || event.getKeyCode() == KeyEvent.KEYCODE_TV) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+                RemoteKeys.launch(this, Config.load(this).liveTvPackage);
+            }
+            return true;
+        }
         // The stock launcher handled the remote's Settings button; with it disabled the button does nothing.
         if (settingsKey) {
             RemoteKeys.handle(this, event, null, hold);
@@ -517,6 +523,7 @@ public class HomeKeyService extends AccessibilityService {
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
         return home != null && stockHomePackage.equals(home.activityInfo.packageName);
     }
+
 
     @Override
     public void onInterrupt() {

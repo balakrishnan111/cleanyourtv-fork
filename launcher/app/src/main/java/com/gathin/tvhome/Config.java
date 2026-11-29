@@ -44,6 +44,15 @@ final class Config {
     static final String WALLPAPER_CHOICE_KEY = "wallpaper_choice";
     static final String DOCK_OPACITY_KEY = "dock_opacity";
     static final String CLOCK_FORMAT_KEY = "clock_format";
+    static final String BOOT_TO_LIVE_TV_KEY = "boot_to_live_tv";
+    static final String LIVE_TV_INPUT_ID_KEY = "live_tv_input_id";
+    static final String HANDLE_VIEW_INPUTS_KEY = "handle_view_inputs";
+    static final String INPUTS_CONNECTED_ONLY_KEY = "inputs_connected_only";
+    static final String DOCK_BAND_KEY = "dock_band";
+    static final String DOCK_GLASS_KEY = "dock_glass";
+    static final String GLOW_STYLE_KEY = "glow_style";
+    static final String GLASS_STYLE_KEY = "glass_style";
+    static final String CINEMATIC_HOME_KEY = "cinematic_home";
     /**
      * Counts the changes made in Launcher settings. Home remembers the count it was built with and rebuilds on
      * resume when it differs, however the settings were left (see MainActivity#onResume).
@@ -228,6 +237,8 @@ final class Config {
     final boolean cinematicHome;
     /** The glow in the focused app's colour behind the dock (config.xml, ambient_glow); false keeps the background plain. */
     final boolean ambientGlow;
+    /** Top-portion colour overlay (config.xml, top_color_overlay); false removes ambient/heroArt tint on top. */
+    final boolean topColorOverlay;
     /** The focus highlight in the focused app's colour on every tile (config.xml, app_glow), as cinematic_home does for the dock. */
     final boolean appGlow;
     /** The rows fade out under the clock instead of being cut off (config.xml, fade_rows); TopFade. */
@@ -294,7 +305,7 @@ final class Config {
                    int[] settingsKeycodes, boolean settingsKeyPanel, boolean restoreKeyServices, boolean wallpaperEnabled, File wallpaper, List<File> wallpapers,
                    int wallpaperRotationMinutes, int wallpaperDim, int dockOpacity, String wallpaperOrder, boolean overlayApplied,
                    Festival festival, int[] inputKeycodes, List<String> appKeys, String stockHomeRedirect,
-                   List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes,
+                   List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean topColorOverlay, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes,
                    boolean keyFilter, boolean dockGlass, String glowStyle, boolean wallpaperCaptions,
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
@@ -383,6 +394,7 @@ final class Config {
         this.raceCalendar = Collections.unmodifiableList(raceCalendar);
         this.cinematicHome = cinematicHome;
         this.ambientGlow = ambientGlow;
+        this.topColorOverlay = topColorOverlay;
         this.appGlow = appGlow;
         this.fadeRows = fadeRows;
         this.homeIdleClockMinutes = homeIdleClockMinutes;
@@ -513,6 +525,7 @@ final class Config {
         String stockHomeRedirect = res.getString(R.string.stock_home_redirect).trim();
         boolean cinematic = res.getBoolean(R.bool.cinematic_home);
         boolean ambientGlow = res.getBoolean(R.bool.ambient_glow);
+        boolean topColorOverlay = res.getBoolean(R.bool.top_color_overlay);
         boolean appGlow = res.getBoolean(R.bool.app_glow);
         boolean fadeRows = res.getBoolean(R.bool.fade_rows);
         int idleClockMinutes = res.getInteger(R.integer.home_idle_clock_minutes);
@@ -630,6 +643,7 @@ final class Config {
             stockHomeRedirect = string(json, "stock_home_redirect", stockHomeRedirect);
             cinematic = bool(json, "cinematic_home", cinematic);
             ambientGlow = bool(json, "ambient_glow", ambientGlow);
+            topColorOverlay = bool(json, "top_color_overlay", topColorOverlay);
             appGlow = bool(json, "app_glow", appGlow);
             fadeRows = bool(json, "fade_rows", fadeRows);
             idleClockMinutes = integer(json, "home_idle_clock_minutes", idleClockMinutes, 0, 1440);
@@ -677,11 +691,83 @@ final class Config {
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
         if (mounted) syncThemeChoices(choices, dir, file);
         int chosenColumns = choices.getInt("columns", columns);
-        if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
+        if (chosenColumns >= 4 && chosenColumns <= 8) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
+        bootToLiveTv = choices.getBoolean(BOOT_TO_LIVE_TV_KEY, bootToLiveTv);
+        liveTvInputId = choices.getString(LIVE_TV_INPUT_ID_KEY, liveTvInputId);
+        handleViewInputs = choices.getBoolean(HANDLE_VIEW_INPUTS_KEY, handleViewInputs);
+        inputsConnectedOnly = choices.getBoolean(INPUTS_CONNECTED_ONLY_KEY, inputsConnectedOnly);
+        dockBand = choices.getBoolean(DOCK_BAND_KEY, dockBand);
+        dockGlass = choices.getBoolean(DOCK_GLASS_KEY, dockGlass);
+        glowStyle = choices.getString(GLOW_STYLE_KEY, glowStyle);
+        glassStyle = choices.getString(GLASS_STYLE_KEY, glassStyle);
+        cinematic = choices.getBoolean(CINEMATIC_HOME_KEY, cinematic);
+        dockRow = choices.getBoolean("dock_row", dockRow);
+        singleRow = choices.getBoolean("single_row", singleRow);
+        dockBandAll = choices.getBoolean("dock_band_all", dockBandAll);
+        dockEvenPadding = choices.getBoolean("dock_even_padding", dockEvenPadding);
+        fillDock = choices.getBoolean("fill_dock", fillDock);
+        dockTitle = choices.getBoolean("dock_title", dockTitle);
+        alwaysShowNames = choices.getBoolean("always_show_names", alwaysShowNames);
+        uniformTiles = choices.getBoolean("uniform_tiles", uniformTiles);
+        topMenu = choices.getBoolean("top_menu", topMenu);
+        launcherSettingsButton = choices.getBoolean("launcher_settings_button", launcherSettingsButton);
+        reorderButton = choices.getBoolean("reorder_button", reorderButton);
+        iconOnlyButtons = choices.getBoolean("icon_only_buttons", iconOnlyButtons);
+        iconOnlyInputs = choices.getBoolean("icon_only_inputs", iconOnlyInputs);
+        iconOnlyVpn = choices.getBoolean("icon_only_vpn", iconOnlyVpn);
+        showNetworkPill = choices.getBoolean("show_network_pill", showNetworkPill);
+        showInputsPill = choices.getBoolean("show_inputs_pill", showInputsPill);
+        wifiStatusColor = choices.getBoolean("wifi_status_color", wifiStatusColor);
+        wifiStatusWarnings = choices.getBoolean("wifi_status_warnings", wifiStatusWarnings);
+        showStats = choices.getBoolean("show_stats", showStats);
+        showGreeting = choices.getBoolean("show_greeting", showGreeting);
+        headerWhite = choices.getBoolean("header_white", headerWhite);
+        dateBelowClock = choices.getBoolean("date_below_clock", dateBelowClock);
+        shamsi = choices.getBoolean("shamsi_date", shamsi);
+        lunar = choices.getBoolean("lunar_date", lunar);
+        library = choices.getBoolean("app_library", library);
+        libraryButton = choices.getBoolean("library_button", libraryButton);
+        showLibraryPill = choices.getBoolean("show_library_pill", showLibraryPill);
+        librarySelection = choices.getBoolean("app_library_selection", librarySelection);
+        libraryOkOpens = choices.getBoolean("library_ok_opens", libraryOkOpens);
+        tileMenu = choices.getBoolean("tile_menu", tileMenu);
+        moduleCards = choices.getBoolean("module_cards", moduleCards);
+        ambientGlow = choices.getBoolean("ambient_glow", ambientGlow);
+        topColorOverlay = choices.getBoolean("top_color_overlay", topColorOverlay);
+        appGlow = choices.getBoolean("app_glow", appGlow);
+        glowSnap = choices.getBoolean("glow_snap", glowSnap);
+        fadeRows = choices.getBoolean("fade_rows", fadeRows);
+        reducedMotion = choices.getBoolean("reduced_motion", reducedMotion);
+        focusOvershoot = choices.getBoolean("focus_overshoot", focusOvershoot);
+        cinematicDots = choices.getBoolean("cinematic_dots", cinematicDots);
+        cinematicWhiteFocus = choices.getBoolean("cinematic_white_focus", cinematicWhiteFocus);
+        cinematicScrim = choices.getInt("cinematic_scrim", cinematicScrim);
+        cinematicArt = choices.getInt("cinematic_art", cinematicArt);
+        wallpaperTrueColor = choices.getBoolean("wallpaper_true_color", wallpaperTrueColor);
+        wallpaperCaptions = choices.getBoolean("wallpaper_captions", wallpaperCaptions);
+        skyIntensity = choices.getInt("sky_intensity", skyIntensity);
+        idleClockMinutes = choices.getInt("home_idle_clock_minutes", idleClockMinutes);
+        backOpensClock = choices.getBoolean("back_opens_clock", backOpensClock);
+        clockWallpaper = choices.getBoolean("clock_wallpaper", clockWallpaper);
+        clockWallpaperDim = choices.getInt("clock_wallpaper_dim", clockWallpaperDim);
+        clockGlow = choices.getBoolean("clock_glow", clockGlow);
+        openOnStartOnWake = choices.getBoolean("open_on_start_on_wake", openOnStartOnWake);
+        openOnStartNetworkWait = choices.getInt("open_on_start_network_wait", openOnStartNetworkWait);
+        inputsCecStateOnly = choices.getBoolean("inputs_cec_state_only", inputsCecStateOnly);
+        homeIgnoreChannelKeys = choices.getBoolean("home_ignore_channel_keys", homeIgnoreChannelKeys);
+        keyFilter = choices.getBoolean("key_filter", keyFilter);
+        gamepadPassthrough = choices.getBoolean("gamepad_passthrough", gamepadPassthrough);
+        consumeVolumeKeys = choices.getBoolean("consume_volume_keys", consumeVolumeKeys);
+        volumePausesFilter = choices.getBoolean("volume_pauses_filter", volumePausesFilter);
+        homeLongPressHome = choices.getBoolean("home_long_press_home", homeLongPressHome);
+        powerOnHome = choices.getBoolean("power_on_home", powerOnHome);
+        powerOnHomeAlways = choices.getBoolean("power_on_home_always", powerOnHomeAlways);
+        settingsKeyPanel = choices.getBoolean("settings_key_panel", settingsKeyPanel);
+        settingsKeyClearTask = choices.getBoolean("settings_key_clear_task", settingsKeyClearTask);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
@@ -725,7 +811,7 @@ final class Config {
                 vpn, homeSettings, showStats, gameDay, library, librarySelection, libraryOkOpens, uniformTiles, background,
                 Math.max(0, Math.min(100, skyIntensity)), settingsKeycodes, settingsKeyPanel, restoreKeyServices, wallpaperEnabled, wallpaper,
                 wallpapers, rotationMinutes, wallpaperDim, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
-                json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, appGlow, fadeRows,
+                json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, topColorOverlay, appGlow, fadeRows,
                 Math.max(0, idleClockMinutes), keyFilter, dockGlass, glowStyle, wallpaperCaptions, handleViewInputs, tileMenu, dockEvenPadding,
                 dockBand, cinematicDots, cinematicWhiteFocus, wifiStatusColor, cinematicScrim, cinematicArt, wallpaperMoods, gamepadPassthrough,
                 consumeVolumeKeys, volumePausesFilter, homeIgnoreChannelKeys, powerOnHome, homeLongPressHome, wifiStatusWarnings, topBarApps, showGreeting, headerWhite, clockWallpaper,
@@ -765,29 +851,121 @@ final class Config {
         return races;
     }
 
+    private static final String[] THEME_RESET_KEYS = {
+        "columns", "animations", "advanced_effects", ROWS_BELOW_DOCK_KEY,
+        WALLPAPER_CHOICE_KEY, DOCK_OPACITY_KEY, CLOCK_FORMAT_KEY,
+        HANDLE_VIEW_INPUTS_KEY, INPUTS_CONNECTED_ONLY_KEY, DOCK_BAND_KEY,
+        DOCK_GLASS_KEY, GLOW_STYLE_KEY, GLASS_STYLE_KEY, CINEMATIC_HOME_KEY,
+        "dock_row", "single_row", "dock_band_all", "dock_even_padding", "fill_dock", "dock_title",
+        "always_show_names", "uniform_tiles", "top_menu", "launcher_settings_button", "reorder_button",
+        "icon_only_buttons", "icon_only_inputs", "icon_only_vpn", "show_network_pill", "show_inputs_pill",
+        "wifi_status_color", "wifi_status_warnings", "show_stats", "show_greeting", "header_white",
+        "date_below_clock", "shamsi_date", "lunar_date", "app_library", "library_button", "show_library_pill",
+        "app_library_selection", "library_ok_opens", "tile_menu", "module_cards",
+        "top_color_overlay", "ambient_glow", "app_glow", "glow_snap", "fade_rows", "reduced_motion", "focus_overshoot",
+        "cinematic_dots", "cinematic_white_focus", "cinematic_scrim", "cinematic_art",
+        "wallpaper_true_color", "wallpaper_captions", "sky_intensity",
+        "home_idle_clock_minutes", "back_opens_clock", "clock_wallpaper", "clock_wallpaper_dim", "clock_glow"
+    };
+
+    boolean boolOf(String key) {
+        switch (key) {
+            case "dock_band": return dockBand;
+            case "dock_glass": return dockGlass;
+            case "cinematic_home": return cinematicHome;
+            case "boot_to_live_tv": return bootToLiveTv;
+            case "handle_view_inputs": return handleViewInputs;
+            case "inputs_connected_only": return inputsConnectedOnly;
+            case "dock_row": return dockRow;
+            case "single_row": return singleRow;
+            case "dock_band_all": return dockBandAll;
+            case "dock_even_padding": return dockEvenPadding;
+            case "fill_dock": return fillDock;
+            case "dock_title": return dockTitle;
+            case "always_show_names": return alwaysShowNames;
+            case "uniform_tiles": return uniformTiles;
+            case "top_menu": return topMenu;
+            case "launcher_settings_button": return launcherSettingsButton;
+            case "reorder_button": return reorderButton;
+            case "icon_only_buttons": return iconOnlyButtons;
+            case "icon_only_inputs": return iconOnlyInputs;
+            case "icon_only_vpn": return iconOnlyVpn;
+            case "show_network_pill": return showNetworkPill;
+            case "show_inputs_pill": return showInputsPill;
+            case "wifi_status_color": return wifiStatusColor;
+            case "wifi_status_warnings": return wifiStatusWarnings;
+            case "show_stats": return showStats;
+            case "show_greeting": return showGreeting;
+            case "header_white": return headerWhite;
+            case "date_below_clock": return dateBelowClock;
+            case "shamsi_date": return shamsiDate;
+            case "lunar_date": return lunarDate;
+            case "app_library": return appLibrary;
+            case "library_button": return libraryButton;
+            case "show_library_pill": return showLibraryPill;
+            case "app_library_selection": return appLibrarySelection;
+            case "library_ok_opens": return libraryOkOpens;
+            case "tile_menu": return tileMenu;
+            case "module_cards": return moduleCards;
+            case "top_color_overlay": return topColorOverlay;
+            case "ambient_glow": return ambientGlow;
+            case "app_glow": return appGlow;
+            case "glow_snap": return glowSnap;
+            case "fade_rows": return fadeRows;
+            case "reduced_motion": return reducedMotion;
+            case "focus_overshoot": return focusOvershoot;
+            case "cinematic_dots": return cinematicDots;
+            case "cinematic_white_focus": return cinematicWhiteFocus;
+            case "wallpaper_true_color": return wallpaperTrueColor;
+            case "wallpaper_captions": return wallpaperCaptions;
+            case "back_opens_clock": return backOpensClock;
+            case "clock_wallpaper": return clockWallpaper;
+            case "clock_glow": return clockGlow;
+            case "open_on_start_on_wake": return openOnStartOnWake;
+            case "inputs_cec_state_only": return inputsCecStateOnly;
+            case "home_ignore_channel_keys": return homeIgnoreChannelKeys;
+            case "key_filter": return keyFilter;
+            case "gamepad_passthrough": return gamepadPassthrough;
+            case "consume_volume_keys": return consumeVolumeKeys;
+            case "volume_pauses_filter": return volumePausesFilter;
+            case "home_long_press_home": return homeLongPressHome;
+            case "power_on_home": return powerOnHome;
+            case "power_on_home_always": return powerOnHomeAlways;
+            case "settings_key_panel": return settingsKeyPanel;
+            case "settings_key_clear_task": return settingsKeyClearTask;
+            default: return false;
+        }
+    }
+
+    int intOf(String key) {
+        switch (key) {
+            case "cinematic_scrim": return cinematicScrim;
+            case "cinematic_art": return cinematicArt;
+            case "sky_intensity": return skyIntensity;
+            case "home_idle_clock_minutes": return homeIdleClockMinutes;
+            case "clock_wallpaper_dim": return clockWallpaperDim;
+            case "open_on_start_network_wait": return openOnStartNetworkWait;
+            default: return 0;
+        }
+    }
+
     private static void syncThemeChoices(SharedPreferences choices, File dir, File config) {
         File revision = dir == null ? null : new File(dir, THEME_REVISION_NAME);
         String token = revisionToken(revision);
         String signature = fileStamp(config) + ":" + token;
         String seen = choices.getString(THEME_SIGNATURE_KEY, null);
-        if (seen == null) {
-            // Existing preferences survive an app upgrade, unless the first launch follows an
-            // explicit theme push or reset by the updated tools.
+        if (seen == null || !seen.equals(signature)) {
             SharedPreferences.Editor editor = choices.edit();
-            if (!"absent".equals(token)) editor.remove("columns").remove("animations")
-                    .remove("advanced_effects").remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY)
-                    .remove(DOCK_OPACITY_KEY).remove(CLOCK_FORMAT_KEY);
+            if (seen != null || !"absent".equals(token)) {
+                for (String k : THEME_RESET_KEYS) editor.remove(k);
+            }
             editor.putString(THEME_SIGNATURE_KEY, signature).commit();
-        } else if (!seen.equals(signature)) {
-            choices.edit().remove("columns").remove("animations").remove("advanced_effects")
-                    .remove(ROWS_BELOW_DOCK_KEY).remove(WALLPAPER_CHOICE_KEY).remove(DOCK_OPACITY_KEY)
-                    .remove(CLOCK_FORMAT_KEY).putString(THEME_SIGNATURE_KEY, signature).commit();
         }
     }
 
     /** The dock band opacity chosen in Launcher settings, or the theme's when none (or an out-of-range one) is saved. */
     static int chosenDockOpacity(int chosen, int theme) {
-        return chosen >= 30 && chosen <= 100 ? chosen : theme;
+        return chosen >= 0 && chosen <= 100 ? chosen : theme;
     }
 
     private static String fileStamp(File file) {

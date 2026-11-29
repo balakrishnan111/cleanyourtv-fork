@@ -17,6 +17,12 @@ android {
         versionName '3.6'
     }
 
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+        }
+    }
+
     buildTypes {
         release {
             // R8 strips and optimises the code (AndroidX included): smaller APK, faster start on a slow TV CPU.
