@@ -19,6 +19,16 @@
   <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="518 TV models · 140 brands · 31 languages · 572 KB launcher. Featured in TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris, TechPP and 579 more: 595 articles from 58 countries. Before: stock Google TV home with a sponsored ad. After: the Clean Your TV launcher. #1 trending repo of the week, Oct 19–25 2026, via trendshift.io." width="800"></a>
 </p>
 
+## Fork features
+
+This fork adds the following enhancements to the CleanYourTV launcher (`com.gathin.tvhome`) while staying under the 600 KB APK size limit:
+
+- **Wallpaper File Manager & Preview** ([`WallpaperPickerActivity`](launcher/app/src/main/java/com/gathin/tvhome/WallpaperPickerActivity.java)): Built-in TV file browser with storage permission support (`READ_EXTERNAL_STORAGE` / `READ_MEDIA_IMAGES` / `MANAGE_EXTERNAL_STORAGE`), live image preview, and one-click Clear All.
+- **Two-Pane Dark-Glass Settings UI** ([`LauncherSettingsActivity`](launcher/app/src/main/java/com/gathin/tvhome/LauncherSettingsActivity.java)): Redesigned launcher settings with categorized sections, inline toggles/value controls, and smooth D-pad focus.
+- **Top Color Overlay Toggle (`top_color_overlay`)**: Option in Appearance settings (and `config.xml` / theme `config.json`) to turn off the top-portion ambient glow and cinematic art tint so the original wallpaper shows clearly at the top, while keeping the cinematic font and apps section background intact.
+- **Firestick Settings Fix** ([`SystemSettings`](launcher/app/src/main/java/com/gathin/tvhome/SystemSettings.java)): Fallback handling so TV Settings opens reliably on Fire TV / Firestick devices.
+- **Expanded Config & Clean-Config Restart**: Additional Section 2 configuration options and clean-config restart support.
+
 ## Start here
 
 | You have | Go to |
