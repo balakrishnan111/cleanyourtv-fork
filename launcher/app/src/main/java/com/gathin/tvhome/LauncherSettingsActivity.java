@@ -87,7 +87,7 @@ public final class LauncherSettingsActivity extends Activity
             "dock_even_padding", "fill_dock", "dock_title", "always_show_names", "uniform_tiles"
     };
     private static final String[] SEC_APPEAR_KEYS = {
-            "cinematic_home", "cinematic_dots", "cinematic_white_focus", "cinematic_scrim", "cinematic_art",
+            "top_color_overlay", "cinematic_home", "cinematic_dots", "cinematic_white_focus", "cinematic_scrim", "cinematic_art",
             "ambient_glow", "app_glow", "glow_snap", "wallpaper_true_color", "wallpaper_captions", "sky_intensity"
     };
     private static final String[] SEC_TOPBAR_KEYS = {
